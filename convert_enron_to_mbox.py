@@ -9,7 +9,7 @@ import shutil
 
 def maildir2mailbox(maildirname, mboxfilename):
   # open the existing maildir and the target mbox file
-  maildir = mailbox.Maildir(maildirname, email.message_from_file)
+  maildir = mailbox.Maildir(maildirname, email.message_from_binary_file)
   mbox = mailbox.mbox(mboxfilename)
 
   # lock the mbox
@@ -33,14 +33,15 @@ for root, dirs, files in os.walk("maildir"):
 
 for folder in folders:
   print("Processing " + folder)
-  os.makedirs(folder + "/cur")
-  os.makedirs(folder + "/new")
+  os.makedirs(folder + "/cur", exist_ok=True)
+  os.makedirs(folder + "/new", exist_ok=True)
   for file in glob.glob(folder + "/[0-9]*."):
     shutil.move(file, folder + "/cur")
 
-os.makedirs("enron")
+os.makedirs("enron", exist_ok=True)
 
-for folder in folders:
-  path = "enron/" + folder.replace("/", ".").replace("maildir", "enron")
-  print("Writing " + folder + " -> " + path)
-  maildir2mailbox(folder, path)
+if __name__ == '__main__':
+  for folder in folders:
+    path = "enron/" + folder.replace("/", ".").replace("maildir", "enron")
+    print("Writing " + folder + " -> " + path)
+    maildir2mailbox(folder, path)
